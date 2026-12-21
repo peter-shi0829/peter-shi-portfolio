@@ -2,7 +2,7 @@
 
 import { useLayoutEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
-import { ITEMS, SCENE, crop, grow, place } from "@/lib/items";
+import { ITEMS, SCENE, crop, grow, place, type Box } from "@/lib/items";
 import Birds from "@/components/Birds";
 import Bubble from "@/components/Bubble";
 import Flag from "@/components/Flag";
@@ -25,6 +25,17 @@ function zoomOnto(stage: HTMLElement, target: HTMLElement) {
   stage.style.transform = `translate(${window.innerWidth / 2 - cx}px, ${
     window.innerHeight / 2 - cy
   }px) scale(${scale})`;
+}
+
+/** A square of the scene around an item, for its thumbnail in the phone menu. */
+function thumb(b: Box): Box {
+  const side = Math.min(SCENE.h, Math.max(b.w, b.h) * 1.08);
+  return {
+    x: Math.min(SCENE.w - side, Math.max(0, b.x + b.w / 2 - side / 2)),
+    y: Math.min(SCENE.h - side, Math.max(0, b.y + b.h / 2 - side / 2)),
+    w: side,
+    h: side,
+  };
 }
 
 export default function Desk() {
@@ -168,6 +179,39 @@ export default function Desk() {
           );
         })}
       </div>
+      {/* Upright phones show the whole scene small, so the items get a list of
+          big buttons underneath. Hidden everywhere else. */}
+      <nav className="desk-menu" aria-label="Items on the desk">
+        <p className="desk-menu-hint">Tap an item to learn more</p>
+        <ul>
+          {ITEMS.map((item) => (
+            <li key={item.slug}>
+              <button
+                type="button"
+                onClick={() => {
+                  const target = stage.current?.querySelector<HTMLElement>(
+                    `[data-slug="${item.slug}"]`,
+                  );
+                  if (target) open(item.slug, target);
+                }}
+              >
+                <span
+                  aria-hidden
+                  className="desk-menu-thumb"
+                  style={crop(thumb(item.photo ?? item.hit))}
+                />
+                <span className="desk-menu-text">
+                  <strong>{item.title}</strong>
+                  <span>{item.eyebrow}</span>
+                </span>
+                <span aria-hidden className="desk-menu-arrow">
+                  →
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </nav>
       <div ref={veil} className="desk-veil" aria-hidden />
     </div>
   );

@@ -127,6 +127,110 @@ body {
   pointer-events: none;
 }
 
+/* ---------- Upright phones ---------- */
+
+.desk-menu {
+  display: none;
+}
+
+/* The whole scene fits the width, and the items are listed underneath as
+   buttons big enough to tap. Wider or sideways screens keep the full desk. */
+@media (max-width: 700px) and (orientation: portrait) {
+  .desk-viewport {
+    height: auto;
+    min-height: 100dvh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .desk-stage {
+    width: 100%;
+    flex: none;
+  }
+  .desk-viewport[data-zooming] .desk-stage {
+    z-index: 5;
+  }
+  /* Labels pop up on hover, which a finger cannot do. The list names them. */
+  .desk-tag {
+    display: none;
+  }
+
+  .desk-menu {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    justify-content: center;
+    gap: 12px;
+    padding: 16px 16px calc(20px + env(safe-area-inset-bottom));
+    background: linear-gradient(#2a120c, var(--desk) 28px);
+    transition: opacity 300ms ease;
+  }
+  .desk-viewport[data-zooming] .desk-menu {
+    opacity: 0;
+    pointer-events: none;
+  }
+  .desk-menu-hint {
+    color: var(--sun);
+    font-weight: 700;
+    font-size: 1.05rem;
+    text-align: center;
+  }
+  .desk-menu ul {
+    display: grid;
+    gap: 10px;
+    list-style: none;
+    padding: 0;
+  }
+  .desk-menu button {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    width: 100%;
+    padding: 8px 14px 8px 8px;
+    background: var(--cream);
+    color: var(--ink);
+    border: 2.5px solid var(--ink);
+    border-radius: 18px;
+    box-shadow: 4px 4px 0 #120806;
+    text-align: left;
+    -webkit-tap-highlight-color: transparent;
+    transition:
+      transform 120ms ease,
+      box-shadow 120ms ease;
+  }
+  .desk-menu button:active {
+    transform: translate(3px, 3px);
+    box-shadow: 1px 1px 0 #120806;
+  }
+  .desk-menu-thumb {
+    flex: none;
+    width: 64px;
+    aspect-ratio: 1;
+    border: 2px solid var(--ink);
+    border-radius: 12px;
+    background-repeat: no-repeat;
+  }
+  .desk-menu-text {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    line-height: 1.2;
+  }
+  .desk-menu-text strong {
+    font-size: 1.2rem;
+  }
+  .desk-menu-text span {
+    font-size: 0.92rem;
+    color: color-mix(in srgb, var(--ink) 70%, transparent);
+  }
+  .desk-menu-arrow {
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: var(--crimson);
+  }
+}
+
 /* ---------- The head that follows the cursor ---------- */
 
 .head,
