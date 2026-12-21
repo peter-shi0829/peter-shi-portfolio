@@ -1,22 +1,26 @@
 import type { Metadata } from "next";
-import { Archivo } from "next/font/google";
+import { Comic_Neue } from "next/font/google";
 import "./globals.css";
 
-const archivo = Archivo({
-  variable: "--font-sans",
+const comic = Comic_Neue({
+  variable: "--font-comic",
+  weight: ["400", "700"],
+  style: ["normal", "italic"],
   subsets: ["latin"],
-  weight: ["200", "300", "400", "500", "600"],
 });
 
 export const metadata: Metadata = {
-  title: "Peter Shi · Portfolio",
-  description: "Portfolio of Peter Shi.",
+  title: {
+    default: "Peter Shi",
+    template: "%s | Peter Shi",
+  },
+  description: "In this town, everything is about me. Click the items on my desk to learn more.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${archivo.variable} h-full antialiased`}>
-      <body className="min-h-full flex flex-col">{children}</body>
+    <html lang="en" className={`${comic.variable} h-full antialiased`}>
+      <body className="min-h-full">{children}</body>
     </html>
   );
 }

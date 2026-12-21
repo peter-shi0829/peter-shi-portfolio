@@ -1,159 +1,754 @@
 @import "tailwindcss";
 
 :root {
-  --paper: #f4f3ee;
-  --ink: #14140f;
-  --graphite: #55534c;
-  --line: #d3d0c7;
+  --cream: #f6ecdc;
+  --ink: #17100e;
+  --desk: #3a1a12;
+  --crimson: #990000;
+  --sun: #f2b383;
 }
 
 @theme inline {
-  --color-paper: var(--paper);
-  --color-ink: var(--ink);
-  --color-graphite: var(--graphite);
-  --color-line: var(--line);
-  --font-sans: var(--font-sans);
-}
-
-html {
-  scroll-behavior: smooth;
+  --font-sans: var(--font-comic);
 }
 
 body {
-  background: var(--paper);
+  background: var(--cream);
   color: var(--ink);
-  font-family: var(--font-sans), Helvetica, Arial, sans-serif;
+  font-family: var(--font-comic), "Comic Sans MS", system-ui, sans-serif;
 }
 
-/* Big thin editorial headings */
-.heading {
-  font-weight: 300;
-  text-transform: uppercase;
-  letter-spacing: 0.005em;
-  line-height: 0.95;
+/* ---------- The desk ---------- */
+
+.desk-viewport {
+  position: relative;
+  height: 100dvh;
+  overflow-x: auto;
+  overflow-y: hidden;
+  background: var(--desk);
+  scrollbar-width: none;
+}
+.desk-viewport::-webkit-scrollbar {
+  display: none;
+}
+.desk-viewport[data-zooming] {
+  overflow: hidden;
 }
 
-/* Extra-thin display (cover, thanks) */
-.heading-thin {
-  font-weight: 200;
-  text-transform: uppercase;
-  letter-spacing: 0.01em;
-  line-height: 0.95;
+/* Always at least as tall as the window. Wide windows trim the desk front,
+   narrow windows scroll sideways. Nothing on the desk gets cut off. */
+.desk-stage {
+  position: relative;
+  width: max(100%, calc(100dvh * 1672 / 941));
+  aspect-ratio: 1672 / 941;
+  will-change: transform;
 }
 
-/* Tiny uppercase letter-spaced labels */
-.label {
-  text-transform: uppercase;
-  letter-spacing: 0.16em;
-  font-size: 0.6rem;
-  line-height: 1.5;
-  font-weight: 500;
-}
-
-/* Small sentence-case body copy */
-.copy {
-  font-size: 0.78rem;
-  line-height: 1.65;
-  font-weight: 400;
-  color: var(--graphite);
-}
-
-/* Preserves casing inside uppercase labels, e.g. "iOS" */
-.keep-case {
-  text-transform: none;
-}
-
-.section-frame {
-  scroll-margin-top: 64px;
-}
-
-/* Cursor image-trail collage on the landing hero */
-.trail-layer {
+.desk-image {
   position: absolute;
   inset: 0;
-  z-index: 0;
-  overflow: hidden;
+  width: 100%;
+  height: 100%;
+  user-select: none;
+}
+
+.desk-hit {
+  position: absolute;
+  z-index: 2;
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* A copy of the same part of the picture that lifts and brightens on hover.
+   The soft edge lets it melt back into the scene. */
+.desk-patch {
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0;
+  -webkit-mask-image: radial-gradient(ellipse closest-side, #000 74%, transparent 100%);
+  mask-image: radial-gradient(ellipse closest-side, #000 74%, transparent 100%);
+  transition:
+    opacity 200ms ease,
+    transform 300ms cubic-bezier(0.2, 0.8, 0.2, 1.2),
+    filter 200ms ease;
+}
+
+.desk-tag {
+  position: absolute;
+  z-index: 3;
+  pointer-events: none;
+  translate: -50% -70%;
+  padding: 0.3em 0.9em;
+  background: var(--cream);
+  border: 2.5px solid var(--ink);
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: clamp(13px, 1.25vw, 20px);
+  white-space: nowrap;
+  opacity: 0;
+  scale: 0.8;
+  transition:
+    opacity 160ms ease,
+    scale 220ms cubic-bezier(0.2, 0.8, 0.2, 1.4),
+    translate 220ms ease;
+}
+
+.desk-hit:hover + .desk-patch,
+.desk-hit:focus-visible + .desk-patch {
+  opacity: 1;
+  transform: translateY(-2.5%) scale(1.07);
+  filter: brightness(1.12) saturate(1.08);
+}
+.desk-hit:hover ~ .desk-tag,
+.desk-hit:focus-visible ~ .desk-tag {
+  opacity: 1;
+  scale: 1;
+  translate: -50% -110%;
+}
+
+.desk-viewport[data-zooming] .desk-hit {
+  pointer-events: none;
+}
+.desk-viewport[data-zooming] .desk-tag {
+  opacity: 0;
+}
+
+.desk-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  background: var(--cream);
+  opacity: 0;
   pointer-events: none;
 }
 
-.trail-img {
+/* ---------- The head that follows the cursor ---------- */
+
+.head,
+.head-wall,
+.flag,
+.birds {
   position: absolute;
-  width: clamp(144px, 15.6vw, 222px);
-  height: auto;
-  transform: translate(-50%, -50%) scale(0.5) rotate(var(--r, 0deg));
-  opacity: 0;
-  border-radius: 12px;
-  will-change: transform, opacity;
-  box-shadow: 0 10px 34px rgba(0, 0, 0, 0.4);
+  pointer-events: none;
 }
 
-.trail-img.is-active {
-  animation: trail-pop 900ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+.head {
+  will-change: transform;
 }
 
-@keyframes trail-pop {
-  0% {
-    opacity: 0;
-    transform: translate(-50%, -50%) scale(0.5) rotate(var(--r, 0deg));
-  }
-  14% {
-    opacity: 1;
-    transform: translate(-50%, -50%) scale(1) rotate(var(--r, 0deg));
-  }
-  68% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
-    transform: translate(-50%, -50%) scale(1.08) rotate(var(--r, 0deg));
-  }
+/* The head and each lock of hair are the same picture, cut to shape. */
+.head-part {
+  position: absolute;
+  inset: 0;
+  background-repeat: no-repeat;
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  will-change: transform;
+}
+
+/* Bare wall, mirrored in behind each side of the head. */
+.head-wall {
+  background-repeat: no-repeat;
+  transform: scaleX(-1);
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 5%, #000 92%, transparent);
+  mask-image: linear-gradient(to bottom, transparent, #000 5%, #000 92%, transparent);
+}
+
+/* ---------- The speech bubble typing itself in ---------- */
+
+.bubble-cover {
+  position: absolute;
+  pointer-events: none;
+  background-repeat: no-repeat;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .trail-img {
+  .bubble-cover {
     display: none;
   }
 }
 
-/* Jump gallery: selected screen + card deck */
-.jg-fade {
-  animation: jg-fade-up 460ms cubic-bezier(0.22, 1, 0.36, 1) both;
+/* ---------- Bird shadows on the wall ---------- */
+
+.birds {
+  inset: 0;
+  overflow: hidden;
+  mix-blend-mode: multiply;
 }
 
-.jg-fade-delay {
-  animation-delay: 70ms;
+.bird-path {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 10%;
+  opacity: 0;
+  animation: bird-cross linear infinite both;
 }
 
-@keyframes jg-fade-up {
-  from {
+/* Squashed and slanted the way the window light falls on the wall. */
+.bird {
+  display: block;
+  fill: #4a2a3c;
+  opacity: 0.42;
+  filter: blur(1.6px);
+  transform: skewX(-16deg) scaleY(0.82);
+  overflow: visible;
+}
+
+.bird-wing {
+  transform-box: view-box;
+  transform-origin: 50px 33px;
+  animation: bird-flap var(--flap, 0.3s) ease-in-out infinite alternate;
+}
+.bird-wing-far {
+  animation-delay: -0.04s;
+}
+
+/* Each bird crosses in the first part of its cycle, then waits off screen. */
+@keyframes bird-cross {
+  0% {
+    transform: translate(101%, 0);
     opacity: 0;
-    transform: translateY(14px);
+  }
+  2% {
+    opacity: 1;
+  }
+  24% {
+    opacity: 1;
+  }
+  28% {
+    transform: translate(55%, calc(var(--drift) * 100%));
+    opacity: 0;
+  }
+  100% {
+    transform: translate(55%, calc(var(--drift) * 100%));
+    opacity: 0;
+  }
+}
+
+@keyframes bird-flap {
+  from {
+    transform: scaleY(1);
   }
   to {
-    opacity: 1;
-    transform: translateY(0);
+    transform: scaleY(-0.55);
   }
 }
 
-.jg-card {
-  transition:
-    transform 420ms cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 300ms ease,
-    box-shadow 300ms ease;
+@media (prefers-reduced-motion: reduce) {
+  .birds {
+    display: none;
+  }
+}
+
+/* ---------- The face ---------- */
+
+.face-erase,
+.face-move {
+  position: absolute;
+  background-repeat: no-repeat;
+}
+
+/* Soft-edged skin painted over the original eyes and smile. */
+.face-erase {
+  -webkit-mask-image:
+    linear-gradient(to right, transparent, #000 7%, #000 93%, transparent),
+    linear-gradient(to bottom, transparent, #000 12%, #000 88%, transparent);
+  mask-image:
+    linear-gradient(to right, transparent, #000 7%, #000 93%, transparent),
+    linear-gradient(to bottom, transparent, #000 12%, #000 88%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+
+/* A copy of the eyes and brows, and of the smile, that slides as one. */
+.face-move {
   will-change: transform;
+  -webkit-mask-image:
+    radial-gradient(ellipse 50% 26.5% at 49.6% 27%, #000 86%, transparent 100%),
+    radial-gradient(ellipse 34% 19% at 49.6% 79.6%, #000 82%, transparent 100%);
+  mask-image:
+    radial-gradient(ellipse 50% 26.5% at 49.6% 27%, #000 86%, transparent 100%),
+    radial-gradient(ellipse 34% 19% at 49.6% 79.6%, #000 82%, transparent 100%);
+}
+
+/* ---------- Item pages ---------- */
+
+.item-page {
+  min-height: 100dvh;
+  padding: clamp(20px, 4vw, 48px);
+  display: flex;
+  flex-direction: column;
+  background:
+    radial-gradient(120% 80% at 85% 0%, color-mix(in srgb, var(--sun) 45%, transparent), transparent 60%),
+    var(--cream);
+}
+
+.item-back {
+  align-self: flex-start;
+  padding: 0.45em 1.1em;
+  border: 2.5px solid var(--ink);
+  border-radius: 999px;
+  background: var(--cream);
+  font-weight: 700;
+  transition:
+    transform 150ms ease,
+    box-shadow 150ms ease;
+}
+.item-back:hover,
+.item-back:focus-visible {
+  transform: translate(-2px, -2px);
+  box-shadow: 4px 4px 0 var(--ink);
+}
+
+.item-body {
+  min-height: 58dvh;
+  width: 100%;
+  max-width: 1000px;
+  margin: 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(24px, 5vw, 64px);
+  padding-block: 32px;
+}
+
+.item-photo {
+  width: min(100%, 380px);
+  max-height: 60dvh;
+  border: 3px solid var(--ink);
+  border-radius: 28px;
+  box-shadow: 8px 8px 0 var(--ink);
+  background-repeat: no-repeat;
+  animation: item-land 600ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.item-text {
+  flex: 1 1 280px;
+  max-width: 460px;
+  animation: item-rise 500ms ease 200ms both;
+}
+.item-eyebrow {
+  color: var(--crimson);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-size: 0.9rem;
+}
+.item-text h1 {
+  font-size: clamp(2.4rem, 6vw, 4.2rem);
+  font-weight: 700;
+  line-height: 1.05;
+  margin: 0.15em 0 0.35em;
+}
+.item-text p:last-child {
+  font-size: 1.25rem;
+  line-height: 1.5;
+}
+
+/* ---------- Item page content ---------- */
+
+.item-sections,
+.item-more {
+  width: 100%;
+  max-width: 1000px;
+  margin: 0 auto;
+}
+.item-sections {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  font-size: 1.08rem;
+  line-height: 1.6;
+}
+.item-more {
+  margin-top: 40px;
+  padding-bottom: 24px;
+}
+
+/* Every block is a comic panel: ink outline and a hard shadow. */
+.sec {
+  background: color-mix(in srgb, #fff 55%, var(--cream));
+  border: 2.5px solid var(--ink);
+  border-radius: 24px;
+  box-shadow: 6px 6px 0 var(--ink);
+  padding: clamp(20px, 3.5vw, 36px);
+}
+.sec > * + * {
+  margin-top: 16px;
+}
+.sec h2 {
+  font-size: clamp(1.7rem, 3.6vw, 2.4rem);
+  font-weight: 700;
+  line-height: 1.1;
+  margin-top: 2px;
+}
+.sec h3 {
+  font-size: 1.3rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.kicker {
+  color: var(--crimson);
+  font-weight: 700;
+  font-size: 0.85rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.lead {
+  font-size: 1.25rem;
+  line-height: 1.5;
+}
+
+.cards.two {
+  display: grid;
+  gap: 28px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+}
+
+/* Text beside a picture. */
+.split {
+  display: grid;
+  gap: clamp(20px, 4vw, 40px);
+  align-items: center;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+}
+.split.narrow-pic {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 300px);
+}
+.split.narrow-pic.flip {
+  grid-template-columns: minmax(0, 300px) minmax(0, 1fr);
+}
+.split > div > * + * {
+  margin-top: 14px;
+}
+.stack {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  align-items: start;
+}
+@media (max-width: 700px) {
+  .split,
+  .split.narrow-pic,
+  .split.narrow-pic.flip {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .split.narrow-pic .shot {
+    max-width: 320px;
+  }
+}
+
+.shot img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 2.5px solid var(--ink);
+  border-radius: 16px;
+}
+.shot figcaption {
+  margin-top: 8px;
+  font-size: 0.95rem;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  list-style: none;
+  padding: 0;
+}
+.chips li {
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  padding: 0.2em 0.85em;
+  font-weight: 700;
+  font-size: 0.95rem;
+  background: var(--cream);
+}
+.chips li:has(a) {
+  padding: 0;
+}
+.chips a {
+  display: block;
+  padding: 0.35em 1em;
+  border-radius: 999px;
+}
+.chips a:hover,
+.chips a:focus-visible {
+  background: var(--ink);
+  color: var(--cream);
+}
+
+.bullets {
+  list-style: none;
+  padding: 0;
+}
+.bullets li {
+  position: relative;
+  padding-left: 1.4em;
+}
+.bullets li + li {
+  margin-top: 10px;
+}
+.bullets li::before {
+  content: "";
+  position: absolute;
+  left: 0.15em;
+  top: 0.55em;
+  width: 0.55em;
+  height: 0.55em;
+  border-radius: 50%;
+  background: var(--crimson);
+}
+
+/* Label and value pairs. */
+.facts {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+}
+.facts.wide {
+  grid-template-columns: 1fr;
+}
+.facts.wide > div {
+  display: grid;
+  gap: 4px 28px;
+  grid-template-columns: minmax(0, 220px) minmax(0, 1fr);
+  padding-top: 14px;
+  border-top: 2px dashed color-mix(in srgb, var(--ink) 25%, transparent);
+}
+.facts.wide > div:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+@media (max-width: 600px) {
+  .facts.wide > div {
+    grid-template-columns: 1fr;
+  }
+}
+.facts dt {
+  font-weight: 700;
+  font-size: 0.85rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--crimson);
+}
+
+.stats {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+}
+.stats > div {
+  border: 2.5px solid var(--ink);
+  border-radius: 16px;
+  padding: 12px 14px;
+  background: var(--cream);
+}
+.stats dt {
+  font-size: 1.9rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+.stats dd {
+  font-size: 0.95rem;
+  line-height: 1.3;
+  margin-top: 4px;
+}
+
+/* Simple list with a dashed rule between rows. */
+.rows {
+  list-style: none;
+  padding: 0;
+}
+.rows li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 16px;
+  padding: 10px 0;
+  border-top: 2px dashed color-mix(in srgb, var(--ink) 25%, transparent);
+}
+.rows li:first-child {
+  border-top: 0;
+}
+.rows.links a {
+  font-weight: 700;
+  font-size: 1.2rem;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+.tag {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: color-mix(in srgb, var(--ink) 65%, transparent);
+}
+
+.btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.btn {
+  display: inline-block;
+  padding: 0.5em 1.2em;
+  border: 2.5px solid var(--ink);
+  border-radius: 999px;
+  background: var(--crimson);
+  color: #fff;
+  font-weight: 700;
+  transition:
+    transform 150ms ease,
+    box-shadow 150ms ease;
+}
+.btn:hover,
+.btn:focus-visible {
+  transform: translate(-2px, -2px);
+  box-shadow: 4px 4px 0 var(--ink);
+}
+
+/* The concert story, numbered. */
+.story {
+  list-style: none;
+  padding: 0;
+}
+.story li {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 14px;
+}
+.story li + li {
+  margin-top: 22px;
+}
+.story .step {
+  display: grid;
+  place-items: center;
+  width: 2.6em;
+  height: 2.6em;
+  border: 2.5px solid var(--ink);
+  border-radius: 50%;
+  background: var(--sun);
+  font-weight: 700;
+}
+.story p {
+  margin-top: 4px;
+}
+
+/* Web app screens, one per row with its write-up. */
+.screens {
+  display: grid;
+  gap: 28px;
+}
+.screen {
+  display: grid;
+  gap: 18px 28px;
+  align-items: center;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+}
+.screen:nth-child(even) .shot {
+  order: 2;
+}
+.screen p {
+  margin-top: 6px;
+  font-size: 1rem;
+}
+@media (max-width: 800px) {
+  .screen {
+    grid-template-columns: 1fr;
+  }
+  .screen:nth-child(even) .shot {
+    order: 0;
+  }
+}
+
+/* Phone screens in a row. */
+.phones {
+  display: grid;
+  gap: 24px;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+}
+.phone .shot {
+  max-width: 230px;
+}
+.phone h3 {
+  margin-top: 12px;
+  font-size: 1.15rem;
+}
+.phone p {
+  margin-top: 6px;
+  font-size: 1rem;
+}
+
+/* Jobs. */
+.jobs {
+  display: grid;
+  gap: 26px;
+}
+.job {
+  display: grid;
+  gap: 14px 32px;
+  grid-template-columns: minmax(0, 270px) minmax(0, 1fr);
+  padding-top: 24px;
+  border-top: 2px dashed color-mix(in srgb, var(--ink) 25%, transparent);
+}
+.job:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+.job header {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+}
+.job .logo {
+  flex: none;
+  border: 2.5px solid var(--ink);
+  border-radius: 14px;
+  object-fit: cover;
+}
+.job .role {
+  font-weight: 700;
+  margin-top: 2px;
+}
+.job .when {
+  font-size: 0.92rem;
+  margin-top: 4px;
+}
+@media (max-width: 760px) {
+  .job {
+    grid-template-columns: 1fr;
+  }
+}
+
+@keyframes item-land {
+  from {
+    opacity: 0;
+    transform: scale(1.35);
+  }
+}
+@keyframes item-rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .jg-fade {
+  .item-photo,
+  .item-text {
     animation: none;
   }
-  .jg-card {
+  .desk-patch,
+  .desk-tag {
     transition: none;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
   }
 }

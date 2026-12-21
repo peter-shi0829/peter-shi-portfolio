@@ -36,14 +36,6 @@ yarn-error.log*
 # vercel
 .vercel
 
-# raw source photos (web-optimized copies live in /public)
-/images
-/Jump-demo-images
-/collage-images
-/experience-images
-/portfolio-images
-/NBA_stat_predict
-
 # typescript
 *.tsbuildinfo
 next-env.d.ts
